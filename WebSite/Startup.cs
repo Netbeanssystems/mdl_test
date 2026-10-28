@@ -17,7 +17,7 @@ using System;
 using WebSite.Helpers;
 using WebSite.IoC;
 using WebSite.Middlewares;
-
+using Ganss.Xss;
 namespace WebSite
 {
     public class Startup
@@ -30,6 +30,7 @@ namespace WebSite
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddServicesSite(_config);
+            services.AddSingleton<IHtmlSanitizer>(_ => new HtmlSanitizer());
             services.AddResponseCaching();
             // services.AddControllers(); // this is necessary for the captcha's image provider
             services.AddNotyf(notyfConfig => { notyfConfig.DurationInSeconds = 7; notyfConfig.IsDismissable = true; notyfConfig.Position = NotyfPosition.TopRight; });
@@ -154,10 +155,8 @@ namespace WebSite
                 //    return Task.CompletedTask;
                 //});
             });
-         //   RotativaConfiguration.Setup((Microsoft.AspNetCore.Hosting.IHostingEnvironment)hostingEnvironment);
+            //   RotativaConfiguration.Setup((Microsoft.AspNetCore.Hosting.IHostingEnvironment)hostingEnvironment);
         }
     }
 }
-
-
 
