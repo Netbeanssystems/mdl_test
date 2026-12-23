@@ -16,7 +16,6 @@ using System;
 using WebAPI.IoC;
 using WebAPI.Middlewares;
 
-
 namespace WebAPI
 {
     public class Startup
@@ -26,7 +25,6 @@ namespace WebAPI
         {
             _config = config;
         }
-
 
         public void ConfigureServices(IServiceCollection services)
         {
@@ -122,7 +120,7 @@ namespace WebAPI
                 .WithMethods("GET", "POST", "PUT", "DELETE")
             );
 
-              app.UseHttpsRedirection();
+            app.UseHttpsRedirection();
             app.UseStaticFiles(new StaticFileOptions
             {
                 OnPrepareResponse = ctx =>
@@ -144,7 +142,7 @@ namespace WebAPI
                 app.UseSwaggerUI(c =>
                 {
                     c.SwaggerEndpoint("/api/swagger/v1/swagger.json", "API v1");
-                   
+
                     c.DocExpansion(DocExpansion.None);
                     c.DefaultModelsExpandDepth(-1);
                     c.DefaultModelExpandDepth(-1);
@@ -158,7 +156,7 @@ namespace WebAPI
                 {
                     if (context.Request.Path == "/" || context.Request.Path == "/swagger")
                     {
-                        context.Response.Redirect("/api/api-online.html");
+                        // context.Response.Redirect("/api/api-online.html");
                         return;
                     }
                     await next();

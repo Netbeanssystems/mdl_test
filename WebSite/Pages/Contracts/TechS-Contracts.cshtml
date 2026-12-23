@@ -123,7 +123,12 @@ else
 </div>
 
 @section Scripts{
-    <script>
+         <script src="~/Assets/js/purify.min.js" asp-append-version="true"></script>
+       <script>
+        function 
+        SafeHtml(html) {
+            return DOMPurify.sanitize(html, { ADD_ATTR: ['target'] });
+        }
         // Get debar lists on dropdown change
         function GetArchieved() {
             //;
@@ -141,13 +146,16 @@ else
             $.get('../Contracts/TS-Summary-of-Contracts?handler=BindSelectdata', { Status: status })
                 .done(function (data) {
                     if (data) {
-                        $("#tbl_partial").html('').html(data);
+                        $("#tbl_partial").html(SafeHtml(data));
                         HideLoader();
                     }
                 });
         }
     </script>
     <script>
+        function SafeHtml(html) {
+            return DOMPurify.sanitize(html, { ADD_ATTR: ['target'] });
+        }
         // Get lists on dropdown change
         function GetArchievedHindi() {
             ShowLoader();
@@ -164,7 +172,7 @@ else
             $.get('../Contracts/TS-Summary-of-Contracts?handler=BindSelectdata', { Status: status })
                 .done(function (data) {
                     if (data) {
-                        $("#tbl_partial").html('').html(data);
+                       $("#tbl_partial").html(SafeHtml(data));
                         HideLoader();
                     }
                 });

@@ -1,4 +1,4 @@
-﻿@model Application.ViewModels.CommonVM
+@model Application.ViewModels.CommonVM
 @*@foreach (var iteam in Model.ToString())
 {
     <title>@iteam.</title>
@@ -10,7 +10,7 @@
     {
         @foreach (var item in Model)
         {
-            @Html.Raw(item.Content)
+            @Html.SafeRaw(item.Content)
         }
     }*@
 
@@ -32,7 +32,7 @@
         </div>
     </div>*@
 
-   @* @Html.Raw(Model.Content)*@
+   @* @Html.SafeRaw(Model.Content)*@
 }
 else
 {

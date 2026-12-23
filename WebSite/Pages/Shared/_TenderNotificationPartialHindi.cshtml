@@ -1,4 +1,4 @@
-﻿@model Application.Dtos.NotificationDTO
+@model Application.Dtos.NotificationDTO
 @using Microsoft.Extensions.Configuration
 @using Microsoft.AspNetCore.Http;
 @inject IConfiguration config
@@ -30,19 +30,19 @@
                             @i
                         </td>
                         <td>
-                            @Html.Raw(item.EOINo)
+                            @Html.SafeRaw(item.EOINo)
                             @if (!string.IsNullOrEmpty(item.TenderNumberMoreInfo))
                             {
                                 <br />
-                                <span class="text-danger">@Html.Raw(item.TenderNumberMoreInfo)</span>
+                                <span class="text-danger">@Html.SafeRaw(item.TenderNumberMoreInfo)</span>
                             }
                         </td>
                         <td>
-                            @Html.Raw(item.DescriptionHindi)
+                            @Html.SafeRaw(item.DescriptionHindi)
                             @if (!string.IsNullOrEmpty(item.Updated_Work_Description))
                             {
                                 <br />
-                                <span class="text-danger">@Html.Raw(item.Updated_Work_Description)</span>
+                                <span class="text-danger">@Html.SafeRaw(item.Updated_Work_Description)</span>
                             }
 
                             @if (Model.docs != null)
@@ -55,7 +55,7 @@
                                         var tooltipText = isEnglish ? "Click here to view or download" : "देखने / डाउनलोड करने के लिए यहाँ क्लिक करें";
 
                                         <div class="mt-1">
-                                            <a href="@config["FileBaseUrl"]/writereaddata/tenders/@d.Document_PDF" target="_blank">
+                                            <a href="@config["FileBaseUrl"]/writereaddata/tenders/@d.Document_PDF" target="_blank" rel="noopener noreferrer">
                                                 <i class="fa fa-file-pdf-o text-dark" data-toggle="tooltip" data-placement="top" title="@tooltipText"></i>
                                                 @d.Document_Name
                                             </a>
@@ -76,7 +76,7 @@
                             @if (!string.IsNullOrEmpty(item.UpdatedTenderClosingDate))
                             {
                                 <br />
-                                <span class="text-danger">@Html.Raw(item.UpdatedTenderClosingDate)</span>
+                                <span class="text-danger">@Html.SafeRaw(item.UpdatedTenderClosingDate)</span>
                             }
                         </td>
                     </tr>

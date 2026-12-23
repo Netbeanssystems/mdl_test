@@ -1,4 +1,4 @@
-﻿@model Application.Dtos.ContractHindiDTO
+@model Application.Dtos.ContractHindiDTO
 
 <div class="pdfBox" >
     @if (!string.IsNullOrEmpty(Model.html))
@@ -16,7 +16,7 @@
 @* <div class="pdfBox">
     @if (Model != null && !string.IsNullOrEmpty(Model.html))
     {
-        @Html.Raw(Model.html)
+        @Html.Raw(Model.html);
     }
     else
     {
@@ -25,4 +25,3 @@
         </div>
     }
 </div> *@
-

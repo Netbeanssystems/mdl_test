@@ -1,4 +1,4 @@
-﻿@model List<Application.Dtos.NewsDTO>
+@model List<Application.Dtos.NewsDTO>
 @using Microsoft.AspNetCore.Http;
 @using Microsoft.Extensions.Configuration;
 @inject IConfiguration config
@@ -13,7 +13,7 @@
             {
                 <li>
                     <ul class="newsList">
-                        <li>@Html.Raw(mm.EnglishContentDesc)</li>
+                        <li>@Html.SafeRaw(mm.EnglishContentDesc)</li>
                     </ul>
                 </li>
             }
@@ -27,7 +27,7 @@
             {
                 <li>
                     <ul class="newsList">
-                        <li>@Html.Raw(mm.HindiContentDesc)</li>
+                        <li>@Html.SafeRaw(mm.HindiContentDesc)</li>
                     </ul>
                 </li>
             }
@@ -35,4 +35,3 @@
     }
    
 }
- 

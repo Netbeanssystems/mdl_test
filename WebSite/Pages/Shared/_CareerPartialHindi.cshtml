@@ -1,7 +1,6 @@
-﻿@model List<Application.Dtos.CareerDTO>
+@model List<Application.Dtos.CareerDTO>
 @using Microsoft.Extensions.Configuration
 @inject IConfiguration config
-@inject Ganss.Xss.IHtmlSanitizer sanitizer
 
 <div class="table-responsive">
     <table id="tbl-career" class="table table-bordered table-striped">
@@ -25,9 +24,9 @@
                     <tr>
                         <td>@(++i)</td>
                         <td>@item.DatePosting</td>
-                        <td>@Html.Raw(sanitizer.Sanitize(item.AdvRefNo ?? string.Empty))</td>
-                        <td>@Html.Raw(sanitizer.Sanitize(item.Post ?? string.Empty))</td>
-                        <td>@Html.Raw(sanitizer.Sanitize(item.Details ?? string.Empty))</td>
+                        <td>@Html.SafeRaw(item.AdvRefNo)</td>
+                        <td>@Html.SafeRaw(item.Post)</td>
+                        <td>@Html.SafeRaw(item.Details)</td>
                         <td>@item.ClosingDate</td>
                         <td>
                             <a href="@config["FileBaseUrl"]/writereaddata/career/@Uri.EscapeDataString(item.FileName ?? "")"

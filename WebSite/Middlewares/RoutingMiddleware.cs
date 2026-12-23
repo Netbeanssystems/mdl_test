@@ -19,8 +19,6 @@ namespace WebSite.Middlewares
 
             Boolean result = requestURL.Contains("%7c");
 
-
-
             //redirect domain/ home / index and domain/ home to domain
             if (requestURL.Contains("/Financials.aspx", StringComparison.OrdinalIgnoreCase))
             {
@@ -167,6 +165,10 @@ namespace WebSite.Middlewares
             {
                 httpContext.Response.Redirect("/Errors/PageNotFound");
             }
+            else if (requestURL.Contains("/api/api-online.html", StringComparison.OrdinalIgnoreCase))
+            {
+                httpContext.Response.Redirect("/Errors/PageNotFound");
+            }
             else if (result)
             {
                 httpContext.Response.Redirect("/Errors/PageNotFound");
@@ -179,3 +181,4 @@ namespace WebSite.Middlewares
         }
     }
 }
+    

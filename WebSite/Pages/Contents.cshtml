@@ -1,4 +1,4 @@
-﻿@page "/{lang}/{Heading}"
+@page "/{lang}/{Heading}"
 @using Microsoft.AspNetCore.Http
 @model WebSite.Pages.ContentsModel
 @{
@@ -32,15 +32,15 @@
     {
         @if (Model.Menus?.HindiTitle != null)
             {
-                <title>@Html.Raw(@Model.Menus.HindiTitle)</title>
+                <title>@Html.SafeRaw(@Model.Menus.HindiTitle)</title>
             }
             @if (Model.Menus?.DescriptionHindi != null)
             {
-                <meta name="description" content="@Html.Raw(Model.Menus.DescriptionHindi)">
+                <meta name="description" content="@Html.SafeRaw(Model.Menus.DescriptionHindi)">
             }
             @if (Model.Menus?.KeywordHindi != null)
             {
-                <meta name="keywords" content="@Html.Raw(@Model.Menus.KeywordHindi)">
+                <meta name="keywords" content="@Html.SafeRaw(@Model.Menus.KeywordHindi)">
             }
         }
     }

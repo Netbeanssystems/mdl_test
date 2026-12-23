@@ -61,8 +61,12 @@ else
         </div>
     </div>
 </div>
+   
 
 <script>
+        function SafeHtml(html) {
+            return DOMPurify.sanitize(html, { ADD_ATTR: ['target'] });
+        }
     // Get Events on dropdown change
     function GetBySelectedYear() {
         //;
@@ -71,7 +75,7 @@ else
         $.get('../Events/EventCategory?handler=BindSelectdata', { year: year })
             .done(function (data) {
                 if (data) {
-                    $("#tbl_partial").html('').html(data);
+                    $("#tbl_partial").html(SafeHtml(data));
                     //BindDatatable();
                     HideLoader();
                 }

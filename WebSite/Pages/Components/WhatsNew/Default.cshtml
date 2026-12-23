@@ -1,4 +1,4 @@
-﻿@model List<Application.ViewModels.WhatsNewVM>
+@model List<Application.ViewModels.WhatsNewVM>
 @using Microsoft.AspNetCore.Http;
 @using Microsoft.Extensions.Configuration;
 @inject IConfiguration config;
@@ -19,14 +19,14 @@
                             @if (dt == mm.PublishDate?.ToString("dd MMM yyyy"))
                             {
                                 <ul class="newsList">
-                                    <li>@Html.Raw(mm.EnglishContentDesc) <a target="_blank" href="@config["FileBaseUrl"]/admin/img/UploadedFiles/WhatsNew/Images/@mm.EnglishAttachment"><i class="fa fa-file-pdf-o" aria-hidden="true"></i></a></li>
+                                    <li>@Html.SafeRaw(mm.EnglishContentDesc) <a target="_blank" href="@config["FileBaseUrl"]/admin/img/UploadedFiles/WhatsNew/Images/@mm.EnglishAttachment"><i class="fa fa-file-pdf-o" aria-hidden="true"></i></a></li>
                                 </ul>
                             }
                             else
                             {
                                 <p><strong>@mm.PublishDate?.ToString("dd MMM yyyy")</strong></p>
                                 <ul class="newsList">
-                                    <li>@Html.Raw(mm.EnglishContentDesc) <a target="_blank" href="@config["FileBaseUrl"]/admin/img/UploadedFiles/WhatsNew/Images/@mm.EnglishAttachment"><i class="fa fa-file-pdf-o" aria-hidden="true"></i></a></li>
+                                    <li>@Html.SafeRaw(mm.EnglishContentDesc) <a target="_blank" href="@config["FileBaseUrl"]/admin/img/UploadedFiles/WhatsNew/Images/@mm.EnglishAttachment"><i class="fa fa-file-pdf-o" aria-hidden="true"></i></a></li>
                                 </ul>
                             }
                         </li>
@@ -39,7 +39,7 @@
                                 <ul class="newsList">
                                     <li>
                                         @* <a href="@mm.EnglishPageLink" target="_blank"> *@
-                                        @Html.Raw(mm.EnglishContentDesc)
+                                        @Html.SafeRaw(mm.EnglishContentDesc)
                                         @* </a> *@
                                         </li>
                                 </ul>
@@ -52,7 +52,7 @@
                                 <ul class="newsList">
                                     <li>
                                         @* <a href="@mm.EnglishPageLink" target="_blank"> *@
-                                        @Html.Raw(mm.EnglishContentDesc)
+                                        @Html.SafeRaw(mm.EnglishContentDesc)
                                         @* </a> *@
                                         </li>
                                 </ul>
@@ -76,14 +76,14 @@
                             @if (dt == mm.PublishDate?.ToString("dd MMM yyyy"))
                             {
                                 <ul class="newsList">
-                                    <li>@Html.Raw(mm.HindiContentDesc) <a target="_blank" href="@config["FileBaseUrl"]/admin/img/UploadedFiles/WhatsNew/Images/@mm.EnglishAttachment"><i class="fa fa-file-pdf-o" aria-hidden="true"></i></a></li>
+                                    <li>@Html.SafeRaw(mm.HindiContentDesc) <a target="_blank" href="@config["FileBaseUrl"]/admin/img/UploadedFiles/WhatsNew/Images/@mm.EnglishAttachment"><i class="fa fa-file-pdf-o" aria-hidden="true"></i></a></li>
                                 </ul>
                             }
                             else
                             {
                                 <p><strong>@mm.PublishDate?.ToString("dd MMM yyyy")</strong></p>
                                 <ul class="newsList">
-                                    <li>@Html.Raw(mm.HindiContentDesc) <a target="_blank" href="@config["FileBaseUrl"]/admin/img/UploadedFiles/WhatsNew/Images/@mm.EnglishAttachment"><i class="fa fa-file-pdf-o" aria-hidden="true"></i></a></li>
+                                    <li>@Html.SafeRaw(mm.HindiContentDesc) <a target="_blank" href="@config["FileBaseUrl"]/admin/img/UploadedFiles/WhatsNew/Images/@mm.EnglishAttachment"><i class="fa fa-file-pdf-o" aria-hidden="true"></i></a></li>
                                 </ul>
                             }
                         </li>
@@ -94,7 +94,7 @@
                         {
                             <li>
                                 <ul class="newsList">
-                                    <li><a href="@mm.EnglishPageLink" target="_blank">@Html.Raw(mm.HindiContentDesc)</a></li>
+                                    <li><a href="@mm.EnglishPageLink" target="_blank">@Html.SafeRaw(mm.HindiContentDesc)</a></li>
                                 </ul>
                             </li>
                         }
@@ -103,7 +103,7 @@
                             <li>
                                 <p><strong>@mm.PublishDate?.ToString("dd MMM yyyy")</strong></p>
                                 <ul class="newsList">
-                                    <li><a href="@mm.EnglishPageLink" target="_blank">@Html.Raw(mm.HindiContentDesc)</a></li>
+                                    <li><a href="@mm.EnglishPageLink" target="_blank">@Html.SafeRaw(mm.HindiContentDesc)</a></li>
                                 </ul>
                             </li>
                         }

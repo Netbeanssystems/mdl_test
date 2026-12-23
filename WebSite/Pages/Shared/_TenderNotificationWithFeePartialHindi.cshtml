@@ -1,4 +1,4 @@
-﻿@model Application.Dtos.NotificationDTO
+@model Application.Dtos.NotificationDTO
 @using Microsoft.Extensions.Configuration
 @using Microsoft.AspNetCore.Http;
 @inject IConfiguration config
@@ -35,22 +35,22 @@
                                 @i
                             </td>
                             <td>
-                                @Html.Raw(item.TenderNoHindi)
+                                @Html.SafeRaw(item.TenderNoHindi)
                                 @if (item.TenderNumberMoreInfo != null || item.TenderNumberMoreInfo != "")
                                 {
-                                    <span class="text-danger">@Html.Raw(item.TenderNumberMoreInfo)</span>
+                                    <span class="text-danger">@Html.SafeRaw(item.TenderNumberMoreInfo)</span>
                                 }
                             </td>
                             <td>
-                                @Html.Raw(item.DescriptionHindi)
+                                @Html.SafeRaw(item.DescriptionHindi)
                                 @if (item.Updated_Work_Description != null)
                                 {
-                                    <span class="text-danger">@Html.Raw(item.Updated_Work_Description)</span>
+                                    <span class="text-danger">@Html.SafeRaw(item.Updated_Work_Description)</span>
                                 }
 
                                 @if (item.LinkURL != null)
                                 {
-                                    <a href="@item.LinkURL" target="_blank">
+                                    <a href="@item.LinkURL" target="_blank" rel="noopener noreferrer">
                                         @item.LinkName
                                     </a>
                                     <br />
@@ -64,7 +64,7 @@
                                         {
                                             @if (Context.Session.GetString("Lang") == null || Context.Session.GetString("Lang") == "English")
                                             {
-                                                <a href="@config["FileBaseUrl"]/writereaddata/tenders/@d.Document_PDF" target="_blank">
+                                                <a href="@config["FileBaseUrl"]/writereaddata/tenders/@d.Document_PDF" target="_blank" rel="noopener noreferrer">
                                                     @* <i class="fa fa-file-pdf-o text-dark" data-toggle="tooltip" data-placement="top" title="Click here to view or download"></i> *@
                                                     <img src="/assets/images/PDF_file_icon.png" alt="pdf File">
                                                     @d.Document_Name
@@ -73,7 +73,7 @@
                                             }
                                             else
                                             {
-                                                <a href="@config["FileBaseUrl"]/writereaddata/tenders/@d.Document_PDF" target="_blank">
+                                                <a href="@config["FileBaseUrl"]/writereaddata/tenders/@d.Document_PDF" target="_blank" rel="noopener noreferrer">
                                                    @*  <i class="fa fa-file-pdf-o text-dark" data-toggle="tooltip" data-placement="top" title="देखने / डाउनलोड करने के ललए यहाीं क्ललक करें"></i> *@
                                                     <img src="/assets/images/PDF_file_icon.png" alt="pdf File">
                                                     @d.Document_Name
@@ -93,7 +93,7 @@
                                 @if (item.UpdatedTenderClosingDate != null)
                                 {
                                     <br />
-                                    <span class="text-danger">@Html.Raw(item.UpdatedTenderClosingDate)</span>
+                                    <span class="text-danger">@Html.SafeRaw(item.UpdatedTenderClosingDate)</span>
                                 }
                             </td>
                             <td>@item.TenderFee</td>
@@ -105,17 +105,6 @@
 
 
         </tbody>
-       @* <tfoot>
-            <tr>
-                <th>Sr.No.</th>
-                <th class="search">TENDER NO</th>
-                <th>WORK DESCRIPTION</th>
-                <th class="search">TENDER DATE</th>
-                <th class="search">TENDER CLOSING DATE & TIME</th>
-                <th>TENDER FEE</th>
-                <th>EMD</th>
-            </tr>
-        </tfoot>*@
     </table>
 </div>
 

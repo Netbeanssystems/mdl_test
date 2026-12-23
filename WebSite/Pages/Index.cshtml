@@ -648,8 +648,38 @@
             <span class="stop5"><i title="Pause" role="button" aria-pressed="false" aria-label="Pause" class="fa fa-pause-circle-o" aria-hidden="true"></i></span>
         </div>
     </div>
-     <div id="popup"> 
-         <button id="closeButton">&times;</button>  
+@if (Model.PopupImages.Any())
+{
+    <div id="popup" style="display:none" role="dialog" aria-modal="true" aria-label="Announcements">
+        <button id="closeButton" type="button" aria-label="Close">&times;</button>
+
+        <div class="popup-slider">
+            <div class="popup-track">
+                @foreach (var img in Model.PopupImages)
+                {
+                    <div class="popup-slide">
+                        <img src="@img" class="banner-img" alt="Announcement banner" />
+                    </div>
+                }
+            </div>
+
+            @if (Model.PopupImages.Count > 1)
+            {
+                <button type="button" class="popup-nav prev" aria-label="Previous image">&#10094;</button>
+                <button type="button" class="popup-nav next" aria-label="Next image">&#10095;</button>
+                <div class="popup-dots">
+                    @for (var i = 0; i < Model.PopupImages.Count; i++)
+                    {
+                        <button type="button" class="popup-dot@(i == 0 ? " active" : "")"
+                                data-i="@i" aria-label="Go to image @(i + 1)"></button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}
+     @* <div id="popup"> 
+         <button id="closeButton">&times;</button>   *@
 
        @* <img src="assets/images/Har Ghar Tiranga Logo.jpg"
              class="banner-img"
@@ -660,10 +690,10 @@
              class="banner-img"
              data-link="https://mazagondock.webex.com/mazagondock/j.php?MTID=ma83d4b9da587b6b1a370f0ae4b9deade"
              style="display: none;">*@
-        <img src="assets/images/2026-10-09.jpg"
+        @* <img src="assets/images/2026-10-09.jpg"
              class="banner-img"
              style="display: none;">
-     </div>  
+     </div>   *@
 </section>
 
 <div id="bot-container" class="">
@@ -919,6 +949,29 @@
             display: block;
             border-radius: 6px;
         }
+
+        .popup-slider { position: relative; overflow: hidden; border-radius: 6px; }
+
+.popup-track { display: flex; transition: transform .6s ease-in-out; }
+.popup-slide { flex: 0 0 100%; min-width: 0; }
+
+.banner-img { width: 100%; height: auto; max-height: 80vh; object-fit: contain; display: block; }
+
+.popup-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(0,0,0,.55); color: #fff; border: 0;
+    width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 18px;
+}
+.popup-nav:hover { background: rgba(0,0,0,.85); }
+.popup-nav.prev { left: 10px; }
+.popup-nav.next { right: 10px; }
+
+.popup-dots { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; }
+.popup-dot {
+    width: 10px; height: 10px; margin: 0 4px; padding: 0; border-radius: 50%;
+    border: 1px solid #fff; background: rgba(0,0,0,.4); cursor: pointer;
+}
+.popup-dot.active { background: #f5b82e; }
     </style>
     <script>
         // Parallax Effect for Hero Section
@@ -932,33 +985,39 @@
     </script>
 
     <script>
-        $(document).ready(function() {
-            // Show popup after 1 second
-            setTimeout(function() {
-                // 1. Force the hidden image to display first
-                $('#popup .banner-img').show();
+$(document).ready(function () {
+    var $p = $('#popup');
+    if (!$p.length) return;                       // no images → nothing to do
 
-                // 2. Then fade in the entire popup container
-                $('#popup').fadeIn();
-            }, 1000);
+    var $track = $p.find('.popup-track');
+    var $dots  = $p.find('.popup-dot');
+    var n = $p.find('.popup-slide').length, i = 0, timer = null, DELAY = 5000;
 
-            // Close popup when clicking the Close Button
-            $('#closeButton').on('click', function(event) {
-                event.stopPropagation();
-                $('#popup').fadeOut();
-            });
+    function go(k) {
+        i = (k + n) % n;
+        $track.css('transform', 'translateX(-' + (i * 100) + '%)');
+        $dots.removeClass('active').eq(i).addClass('active');
+    }
+    function stop()  { clearInterval(timer); }
+    function start() { stop(); if (n > 1) timer = setInterval(function () { go(i + 1); }, DELAY); }
 
-            // Close the popup when clicking anywhere outside the image box
-            $(document).on('click', function(event) {
-                if (!$(event.target).closest('#popup').length) {
-                    $('#popup').fadeOut();
-                }
-            });
+    setTimeout(function () {
+        go(0);
+        $p.fadeIn();
+        start();
+    }, 1000);
 
-            // Prevent closing when clicking inside the popup element itself
-            $('#popup').on('click', function(event) {
-                event.stopPropagation();
-            });
-        });
+    $p.find('.next').on('click', function () { go(i + 1); start(); });
+    $p.find('.prev').on('click', function () { go(i - 1); start(); });
+    $dots.on('click', function () { go(+$(this).data('i')); start(); });
+
+    $p.on('mouseenter', stop).on('mouseleave', start);   // pause while hovering
+
+    function closePopup() { stop(); $p.fadeOut(); }
+    $('#closeButton').on('click', function (e) { e.stopPropagation(); closePopup(); });
+    $(document).on('click', function (e) { if (!$(e.target).closest('#popup').length) closePopup(); });
+    $p.on('click', function (e) { e.stopPropagation(); });
+});
+    
     </script>
 }

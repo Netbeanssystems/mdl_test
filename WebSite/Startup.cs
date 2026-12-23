@@ -30,7 +30,30 @@ namespace WebSite
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddServicesSite(_config);
-            services.AddSingleton<IHtmlSanitizer>(_ => new HtmlSanitizer());
+            services.AddSingleton<IHtmlSanitizer>(_ =>
+            {
+                var sanitizer = new HtmlSanitizer();
+                sanitizer.AllowedAttributes.Add("target");
+                sanitizer.AllowedAttributes.Add("rel");
+                sanitizer.AllowedAttributes.Add("class");
+                sanitizer.AllowedAttributes.Add("style");
+                sanitizer.AllowedAttributes.Add("id");
+                sanitizer.AllowedAttributes.Add("data-toggle");
+                sanitizer.AllowedAttributes.Add("data-target");
+                sanitizer.AllowedAttributes.Add("data-bs-toggle");
+                sanitizer.AllowedAttributes.Add("data-bs-target");
+                sanitizer.AllowedAttributes.Add("role");
+                sanitizer.AllowedAttributes.Add("aria-expanded");
+                sanitizer.AllowedAttributes.Add("aria-selected");
+                sanitizer.AllowedAttributes.Add("aria-controls");
+                sanitizer.AllowedAttributes.Add("title");
+                sanitizer.AllowedCssProperties.Add("color");
+                sanitizer.AllowedCssProperties.Add("background-color");
+                sanitizer.AllowedCssProperties.Add("text-align");
+                sanitizer.AllowedCssProperties.Add("font-weight");
+                sanitizer.AllowedCssProperties.Add("font-size");
+                return sanitizer;
+            });
             services.AddResponseCaching();
             // services.AddControllers(); // this is necessary for the captcha's image provider
             services.AddNotyf(notyfConfig => { notyfConfig.DurationInSeconds = 7; notyfConfig.IsDismissable = true; notyfConfig.Position = NotyfPosition.TopRight; });
@@ -141,15 +164,15 @@ namespace WebSite
             app.UseAuthorization();
             app.Use(async (context, next) =>
             {
-                
+
                 context.Response.Headers["Content-Security-Policy"] =
-                    //"default-src 'self'; " +
-                    //"script-src 'self'; " +
+                    // "default-src 'self'; " +
+                    "script-src 'self' 'unsafe-inline';" +
                     "style-src 'self' 'unsafe-inline'; " +
                     "img-src 'self' data:; " +
                     "object-src 'none'; " +
                     "base-uri 'self'; " +
-                    "frame-ancestors 'none'; " 
+                    "frame-ancestors 'none'; "
                     //+"form-action 'self';"
                     ;
 

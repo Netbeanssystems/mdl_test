@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Http;
+@using Microsoft.AspNetCore.Http;
 @using Microsoft.Extensions.Configuration;
 @inject IConfiguration config
 @model List<Application.Dtos.MediaDTO>
@@ -27,7 +27,7 @@
 
                 <div class="media-img"><img src="@config["FileBaseUrlW"]/admin/img/UploadedFiles/Media/File/EnglishImage/@item.EnglishImage" title="@item.EnglishHeading" ></div>
                 <div class="media-txt" style="overflow: visible;">
-                    @Html.Raw(item.EnglishContent)
+                    @Html.SafeRaw(item.EnglishContent)
                 </div>
             </div>
         }
@@ -54,7 +54,7 @@
 
                 <div class="media-img"><img src="@config["FileBaseUrlW"]/admin/img/UploadedFiles/Media/File/EnglishImage/@item.EnglishImage" title="@item.HindiHeading" ></div>
                 <div class="media-txt" style="overflow: visible;">
-                    @Html.Raw(item.HindiContent)
+                    @Html.SafeRaw(item.HindiContent)
                 </div>
             </div>
         }
