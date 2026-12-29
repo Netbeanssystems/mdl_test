@@ -1,4 +1,4 @@
-﻿using Application.Dtos;
+using Application.Dtos;
 using Application.Extensions;
 using Application.ServiceInterfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.CodeAnalysis;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.IO;
@@ -36,11 +37,21 @@ namespace WebAPI.Controllers
         [HttpGet("download")]
         public IActionResult DownloadFile(string id)
         {
-            var fileRecord = id;
-            if (fileRecord == null)
-                return NotFound("File not found");
+            if (string.IsNullOrWhiteSpace(id))
+                return BadRequest("Invalid file name.");
 
-            var filePath = Path.Combine(_env.WebRootPath, "Bidder", "img", "UploadedFiles", "GeneralUpload", fileRecord);
+            var safeFileName = Path.GetFileName(id);
+            if (string.IsNullOrWhiteSpace(safeFileName) || !string.Equals(safeFileName, id, StringComparison.Ordinal))
+                return BadRequest("Invalid file path.");
+
+            var baseDir = Path.GetFullPath(Path.Combine(_env.WebRootPath, "Bidder", "img", "UploadedFiles", "GeneralUpload"));
+            var baseDirWithSep = baseDir.EndsWith(Path.DirectorySeparatorChar)
+                ? baseDir
+                : baseDir + Path.DirectorySeparatorChar;
+            var filePath = Path.GetFullPath(Path.Combine(baseDir, safeFileName));
+
+            if (!filePath.StartsWith(baseDirWithSep, StringComparison.OrdinalIgnoreCase))
+                return BadRequest("Invalid file path.");
 
             if (!System.IO.File.Exists(filePath))
                 return NotFound("File not found");
@@ -52,7 +63,7 @@ namespace WebAPI.Controllers
             }
 
             byte[] fileBytes = System.IO.File.ReadAllBytes(filePath);
-            return File(fileBytes, contentType, fileRecord);
+            return File(fileBytes, contentType, safeFileName);
         }
 
         // GET Countries/5

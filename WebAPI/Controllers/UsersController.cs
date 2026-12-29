@@ -275,10 +275,17 @@ namespace WebAPI.Controllers
         public async Task<IActionResult> UpdateUser()
         {
             var Id = Request.Form["Id"].ToString();
+            var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                ?? User.FindFirst("uid")?.Value
+                ?? User.FindFirst("sub")?.Value;
+            var isAdmin = User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("BidderSuperAdmin");
+            if (!isAdmin && (string.IsNullOrEmpty(currentUserId) || !string.Equals(currentUserId, Id, StringComparison.OrdinalIgnoreCase)))
+                return Forbid();
+
             var Name = objbal.OnlyValid(Request.Form["Name"].ToString());
             var Email = Request.Form["Email"].ToString();
             var PhoneNumber = objbal.OnlyValid(Request.Form["PhoneNumber"].ToString());
-            var ProfileImage = Request.Form["ProfileImage"].ToString();
+            var ProfileImage = System.IO.Path.GetFileName(Request.Form["ProfileImage"].ToString());
             var Designation = Request.Form["Designation"].ToString();
             var Department = Request.Form["Department"].ToString();
             var ProjectId = Request.Form["ProjectId"].ToString();
@@ -287,10 +294,11 @@ namespace WebAPI.Controllers
             var user = await _identityService.GetUser(Id).ConfigureAwait(false);
             if (user == null)
                 return BadRequest("User does not exist");
+            var existingImage = System.IO.Path.GetFileName(user.ProfileImage ?? string.Empty);
             if (Request.Form.Files.Count > 0)
             {
                 var ImageFile = Request.Form.Files[0];
-                if (ImageFile.Length > 0 && _fileService.CheckImageFile(ImageFile) && _fileService.CheckFileSize(ImageFile))
+                if (ImageFile.Length > 0 && _fileService.CheckImageFile(ImageFile) && _fileService.CheckFileSize(ImageFile) && _fileService.CheckValidFile(ImageFile))
                 {
                     var FileUploadDto = new FileUploadDTO
                     {
@@ -298,16 +306,13 @@ namespace WebAPI.Controllers
                         FilePath = "\\img\\users",
                         ChangeName = true,
                         ReturnValue = "name",
-                        FileOldName = ProfileImage,
+                        FileOldName = existingImage,
                         ChangeDimensions = true,
                         Width = 128,
                         Height = 128
                     };
-                    if (!string.IsNullOrEmpty(ProfileImage) && ProfileImage != "default_user100.png")
-                        //Delete previous file
-                        _fileService.DeleteFile(!string.IsNullOrEmpty(FileUploadDto.FileOldName)
-                            ? $"{FileUploadDto.FilePath}\\{FileUploadDto.FileOldName}"
-                            : $"{FileUploadDto.FilePath}\\{FileUploadDto.UploadedFile.FileName}");
+                    if (!string.IsNullOrEmpty(existingImage) && !string.Equals(existingImage, "default_user100.png", StringComparison.OrdinalIgnoreCase))
+                        _fileService.DeleteFile($"\\img\\users\\{existingImage}");
 
                     ProfileImage = await _fileService.SaveFileAsync(FileUploadDto).ConfigureAwait(false);
                 }

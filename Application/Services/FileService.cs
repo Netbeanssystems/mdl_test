@@ -163,14 +163,59 @@ namespace Application.Services
         //    }
         //    return true;
         //}
+        private string ResolveSafeWebRootPath(string? relativePath, string? fileName = null)
+        {
+            var webRoot = Path.GetFullPath(_hostingEnvironment.WebRootPath);
+            var webRootWithSep = webRoot.EndsWith(Path.DirectorySeparatorChar)
+                ? webRoot
+                : webRoot + Path.DirectorySeparatorChar;
+
+            var cleanRel = (relativePath ?? string.Empty)
+                .Replace('\\', Path.DirectorySeparatorChar)
+                .Replace('/', Path.DirectorySeparatorChar)
+                .Trim(Path.DirectorySeparatorChar);
+
+            var combined = string.IsNullOrEmpty(cleanRel)
+                ? webRoot
+                : Path.Combine(webRoot, cleanRel);
+
+            if (!string.IsNullOrEmpty(fileName))
+            {
+                var safeName = Path.GetFileName(fileName);
+                if (string.IsNullOrWhiteSpace(safeName))
+                    throw new UnauthorizedAccessException("Invalid file name.");
+                combined = Path.Combine(combined, safeName);
+            }
+
+            var fullPath = Path.GetFullPath(combined);
+            if (!fullPath.Equals(webRoot, StringComparison.OrdinalIgnoreCase) &&
+                !fullPath.StartsWith(webRootWithSep, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new UnauthorizedAccessException("Invalid file path.");
+            }
+
+            return fullPath;
+        }
+
         public async Task<string> SaveFileAsync(FileUploadDTO FileUploadDto)
         {
+            if (FileUploadDto?.UploadedFile == null || !CheckFileSize(FileUploadDto.UploadedFile) || !CheckValidFile(FileUploadDto.UploadedFile))
+                return null;
+
             //check to see if folder exists if not create it
             FolderCreator(FileUploadDto.FilePath);
 
-            var filename = FileUploadDto.ChangeName ? $"{Guid.NewGuid():N}{Path.GetExtension(FileUploadDto.UploadedFile.FileName)}" : FileUploadDto.UploadedFile.FileName;
-            var relativepath = $"{FileUploadDto.FilePath}\\{filename}";
-            var physicalPath = $"{_hostingEnvironment.WebRootPath}{relativepath}";
+            var safeOriginalName = Path.GetFileName(FileUploadDto.UploadedFile.FileName);
+            var ext = Path.GetExtension(safeOriginalName)?.ToLowerInvariant() ?? string.Empty;
+            var filename = FileUploadDto.ChangeName ? $"{Guid.NewGuid():N}{ext}" : safeOriginalName;
+            var cleanRelFolder = (FileUploadDto.FilePath ?? string.Empty)
+                .Replace('\\', Path.DirectorySeparatorChar)
+                .Replace('/', Path.DirectorySeparatorChar)
+                .Trim(Path.DirectorySeparatorChar);
+            var relativepath = string.IsNullOrEmpty(cleanRelFolder)
+                ? $"\\{filename}"
+                : $"\\{cleanRelFolder.Replace(Path.DirectorySeparatorChar, '\\')}\\{filename}";
+            var physicalPath = ResolveSafeWebRootPath(cleanRelFolder, filename);
 
             if (!FileUploadDto.ChangeDimensions)
             {
@@ -183,8 +228,10 @@ namespace Application.Services
             if (!CheckImageFile(FileUploadDto.UploadedFile)) return null;
 
             //Create file at temp path
+            var tempRelFolder = Path.Combine("img", "temp");
+            FolderCreator(tempRelFolder);
             var relativetemppath = $"\\img\\temp\\{filename}";
-            var tempPath = $"{_hostingEnvironment.WebRootPath}{relativetemppath}";
+            var tempPath = ResolveSafeWebRootPath(tempRelFolder, filename);
             var tempFileCreated = await CreateFile(FileUploadDto.UploadedFile, tempPath);
             if (!tempFileCreated) return null;
 
@@ -247,9 +294,9 @@ namespace Application.Services
         {
             //check to see if folder exists if not create it
             FolderCreator(path);
-            var filename = $"{name}.{extension}";
-            path = $"{_hostingEnvironment.WebRootPath}{path}\\{filename}";
-            await using var fileStream = new FileStream(path, FileMode.Create);
+            var filename = $"{Path.GetFileName(name)}.{extension?.TrimStart('.')}";
+            var targetPath = ResolveSafeWebRootPath(path, filename);
+            await using var fileStream = new FileStream(targetPath, FileMode.Create);
             await stream.CopyToAsync(fileStream).ConfigureAwait(false);
             return filename;
         }
@@ -262,53 +309,38 @@ namespace Application.Services
         //}
         private void FolderCreator(string path)
         {
-            var path_to_check = _hostingEnvironment.WebRootPath;
-            var folders = path.Split(@"\");
-            foreach (var item in folders)
-            {
-                path_to_check += item;
-                if (!Directory.Exists(path_to_check))
-                    Directory.CreateDirectory(path_to_check);
-                path_to_check += @"\";
-            }
+            var targetDir = ResolveSafeWebRootPath(path);
+            if (!Directory.Exists(targetDir))
+                Directory.CreateDirectory(targetDir);
         }
         public bool DeleteFile(string path)
         {
-            bool deleted;
-            var folderOK = true;
-            //check to see if folder exists
-            var path_to_check = _hostingEnvironment.WebRootPath;
-            var folders = path.Split(@"\");
+            if (string.IsNullOrWhiteSpace(path)) return false;
             try
             {
-                for (var i = 0; i < folders.Length - 1; i++)
+                var targetPath = ResolveSafeWebRootPath(path);
+                if (File.Exists(targetPath))
                 {
-                    path_to_check += folders[i];
-                    if (!Directory.Exists(path_to_check))
-                        folderOK = false;
-                    path_to_check += @"\";
+                    File.Delete(targetPath);
+                    return true;
                 }
-                if (folderOK)
-                    File.Delete($"{_hostingEnvironment.WebRootPath}{path}");
-                deleted = true;
+                return false;
             }
             catch (Exception)
             {
-                deleted = false;
+                return false;
             }
-            return deleted;
         }
         public byte[] Download(string path, string filename)
         {
-            var filepath = $"{_hostingEnvironment.WebRootPath}{path}{filename}";
             try
             {
+                var filepath = ResolveSafeWebRootPath(path, filename);
                 var fileBytes = File.ReadAllBytes(filepath);
                 return fileBytes;
             }
             catch (Exception)
             {
-                Console.WriteLine();
                 return null;
             }
         }
@@ -323,22 +355,29 @@ namespace Application.Services
 
         public string GetPhysicalPath(string folderpath)
         {
-            var path = $"{_hostingEnvironment.WebRootPath}";
-            if (!string.IsNullOrEmpty(folderpath))
-                path = $"{_hostingEnvironment.WebRootPath}{folderpath}";
-            return path;
+            return ResolveSafeWebRootPath(folderpath);
         }
 
         public void ExtractZipFile(string relativepath, IFormFile file)
         {
-            var path = $"{_hostingEnvironment.WebRootPath}{relativepath}";
+            var path = ResolveSafeWebRootPath(relativepath);
+            var pathWithSep = path.EndsWith(Path.DirectorySeparatorChar) ? path : path + Path.DirectorySeparatorChar;
             using var archive = new ZipArchive(file.OpenReadStream());
             foreach (var entry in archive.Entries)
             {
+                var destPath = Path.GetFullPath(Path.Combine(path, entry.FullName));
+                if (!destPath.StartsWith(pathWithSep, StringComparison.OrdinalIgnoreCase))
+                    throw new UnauthorizedAccessException("Zip entry escapes target directory.");
+
                 if (!string.IsNullOrEmpty(Path.GetExtension(entry.FullName)))
-                    entry.ExtractToFile(Path.Combine(path, entry.FullName), true);
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(destPath)!);
+                    entry.ExtractToFile(destPath, true);
+                }
                 else
-                    Directory.CreateDirectory(Path.Combine(path, entry.FullName));
+                {
+                    Directory.CreateDirectory(destPath);
+                }
             }
         }
         //public async Task<string> SaveFileAsync(string path, string fileName, byte[] content)
@@ -534,11 +573,15 @@ namespace Application.Services
         //Added later from HPCL to be refactored
         public async Task<string> SaveImageAsync(string path, IFormFile file)
         {
+            if (file == null || !CheckFileSize(file) || !CheckValidFile(file))
+                return null;
+
             //check to see if folder exists if not create it
             FolderCreator(path);
-            var filename = $"{Guid.NewGuid():N}{Path.GetExtension(file.FileName)}";
-            path = $"{_hostingEnvironment.WebRootPath}{path}\\{filename}";
-            using (var stream = new FileStream(path, FileMode.Create))
+            var ext = Path.GetExtension(Path.GetFileName(file.FileName))?.ToLowerInvariant() ?? string.Empty;
+            var filename = $"{Guid.NewGuid():N}{ext}";
+            var targetPath = ResolveSafeWebRootPath(path, filename);
+            using (var stream = new FileStream(targetPath, FileMode.Create))
             {
                 await file.CopyToAsync(stream);
             }
@@ -547,14 +590,18 @@ namespace Application.Services
 
         public async Task<string> SaveEncryptionAsync(string path, IFormFile file)
         {
+            if (file == null || !CheckFileSize(file) || !CheckValidFile(file))
+                return null;
+
             //check to see if folder exists if not create it
             FolderCreator(path);
             //var filename = $"{Guid.NewGuid():N}{Path.GetExtension(file.FileName)}";
-            string fileEnName = Convert.ToBase64String(EnDeCryptor.EncryptStringAES(file.FileName.Split(".")[0]));
+            var safeName = Path.GetFileName(file.FileName);
+            string fileEnName = Convert.ToBase64String(EnDeCryptor.EncryptStringAES(safeName.Split(".")[0]));
             fileEnName = fileEnName.Replace("\"", "B_S").Replace("/", "F_S");
-            var filename = $"{fileEnName:N}{Path.GetExtension(file.FileName)}";
-            path = $"{_hostingEnvironment.WebRootPath}{path}\\{filename}";
-            using (var stream = new FileStream(path, FileMode.Create))
+            var filename = $"{fileEnName}{Path.GetExtension(safeName)}";
+            var targetPath = ResolveSafeWebRootPath(path, filename);
+            using (var stream = new FileStream(targetPath, FileMode.Create))
             {
                 await file.CopyToAsync(stream);
             }
